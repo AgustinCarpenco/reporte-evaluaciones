@@ -8,8 +8,6 @@ import json
 import hashlib
 import os
 import io
-from google.oauth2 import service_account
-from googleapiclient.discovery import build
 from config.settings import CACHE_TTL, DATA_PATH, DATA_PATH_DEMO, MAPEO_COLUMNAS_NUEVA_EVALUACION
 
 @st.cache_data(ttl=CACHE_TTL['datos_principales'], show_spinner="Cargando datos de evaluaciones...")
@@ -66,6 +64,14 @@ def cargar_evaluaciones_desde_drive():
 	Usa una service account configurada en st.secrets["google_service_account"] y
 	 el identificador del archivo en st.secrets["DRIVE_FILE_ID"].
 	"""
+	try:
+		from google.oauth2 import service_account
+		from googleapiclient.discovery import build
+	except ModuleNotFoundError:
+		st.error("❌ Dependencias de Google Drive no instaladas.")
+		st.info("💡 Instalá las dependencias de Google (por ejemplo: 'pip install google-auth google-api-python-client') o usá modo demo/local.")
+		st.stop()
+
 	# Validar secretos necesarios
 	try:
 		service_info = dict(st.secrets["google_service_account"])
